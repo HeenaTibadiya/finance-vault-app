@@ -1,0 +1,121 @@
+<div class="vault-page">
+  <div class="vault-header">
+    <div>
+      <h1>Vault</h1>
+      <p>Your credentials, encrypted at rest with AES-256-GCM</p>
+    </div>
+    <button class="primary-button" (click)="openCreateForm()">
+      <i class="ti ti-plus"></i>
+      Add entry
+    </button>
+  </div>
+
+  @if (isFormOpen()) {
+    <div class="panel form-panel">
+      <p class="panel-title">{{ editingId() ? 'Edit vault entry' : 'New vault entry' }}</p>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="entry-form">
+        <div class="field">
+          <label for="siteName">Site name</label>
+          <input id="siteName" type="text" formControlName="siteName" placeholder="e.g. GitHub" />
+        </div>
+        <div class="field">
+          <label for="siteUrl">Site URL (optional)</label>
+          <input id="siteUrl" type="text" formControlName="siteUrl" placeholder="https://github.com" />
+        </div>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" type="text" formControlName="username" />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="text" formControlName="password" />
+        </div>
+        <div class="field">
+          <label for="notes">Notes (optional)</label>
+          <textarea id="notes" formControlName="notes" rows="2"></textarea>
+        </div>
+
+        @if (errorMessage()) {
+          <div class="form-error">{{ errorMessage() }}</div>
+        }
+
+        <div class="form-actions">
+          <button type="button" class="secondary-button" (click)="closeForm()">Cancel</button>
+          <button type="submit" class="primary-button" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Saving…' : 'Save entry' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <div class="panel">
+    <div class="search-row">
+      <i class="ti ti-search"></i>
+      <input
+        type="text"
+        placeholder="Search by site name…"
+        [value]="searchTerm()"
+        (input)="onSearchChange($any($event.target).value)"
+      />
+    </div>
+
+    @if (isLoading()) {
+      <div class="entry-list">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="entry-row">
+            <div class="entry-main">
+              <div class="skeleton" style="width: 32px; height: 32px; border-radius: 8px;"></div>
+              <div class="skeleton" style="width: 140px; height: 13px;"></div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (entries().length === 0) {
+      <p class="empty-state">
+        <i class="ti ti-shield-lock"></i>
+        No entries yet. Add your first credential above.
+      </p>
+    } @else if (filteredEntries().length === 0) {
+      <p class="empty-state">
+        <i class="ti ti-search-off"></i>
+        No entries match "{{ searchTerm() }}".
+      </p>
+    } @else {
+      <div class="entry-list">
+        @for (entry of filteredEntries(); track entry.id; let i = $index) {
+          <div class="entry-row fade-slide-in" [style.animation-delay.ms]="i * 40">
+            <div class="entry-main">
+              <div class="entry-icon"><i class="ti ti-world"></i></div>
+              <div>
+                <p class="entry-site">{{ entry.siteName }}</p>
+                <p class="entry-username">{{ entry.username }}</p>
+              </div>
+            </div>
+
+            <div class="entry-actions">
+              @if (revealedId() === entry.id) {
+                <span class="revealed-password">{{ entry.password }}</span>
+              }
+              <button class="icon-button" (click)="toggleReveal(entry)" title="Show/hide password">
+                <i class="ti" [class.ti-eye]="revealedId() !== entry.id" [class.ti-eye-off]="revealedId() === entry.id"></i>
+              </button>
+              <button class="icon-button" (click)="copyToClipboard(entry.id, entry.password)" title="Copy password">
+                <i class="ti ti-copy"></i>
+              </button>
+              @if (copiedField() === entry.id) {
+                <span class="copied-badge">Copied</span>
+              }
+              <button class="icon-button" (click)="openEditForm(entry)" title="Edit">
+                <i class="ti ti-pencil"></i>
+              </button>
+              <button class="icon-button danger" (click)="deleteEntry(entry)" title="Delete">
+                <i class="ti ti-trash"></i>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

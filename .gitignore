@@ -1,0 +1,30 @@
+# This repo has two sub-projects, each with their own .gitignore
+# (backend/.gitignore, frontend/.gitignore) covering build output, dependencies, etc.
+# This root file catches anything at the top level and reinforces the important stuff.
+
+# Secrets - never commit real credentials. backend/.vscode/launch.json in particular
+# holds the SMTP username/password/from-address used to run the backend locally.
+.env
+.env.*
+*.pem
+*.key
+
+# IDE / editor
+# Not blanket-ignoring .vscode/ here: frontend/.gitignore deliberately shares a few files from
+# its .vscode/ folder, and a root-level ignore would block that (git can't re-include files
+# inside a directory a parent .gitignore already excluded). backend/.vscode/ is fully ignored
+# by backend/.gitignore already, which is what actually matters since that's where the SMTP
+# credentials in launch.json live.
+.idea/
+*.iml
+
+# Claude Code local settings (tool permissions, not meant to be shared)
+.claude/
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log

@@ -1,0 +1,125 @@
+<div class="login-page">
+  <button class="theme-toggle" (click)="toggleTheme()" [title]="isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
+    <i class="ti" [class.ti-sun]="isDark()" [class.ti-moon]="!isDark()"></i>
+  </button>
+  <div class="login-card">
+    @if (!awaitingTwoFactor()) {
+      <div class="login-header">
+        <div class="login-icon">
+          <i class="ti ti-lock"></i>
+        </div>
+        <h1>Welcome back</h1>
+        <p>Sign in to your vault and finance dashboard</p>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" class="login-form">
+        <div class="field">
+          <label for="email">Email</label>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="name@example.com"
+            autocomplete="email"
+          />
+          @if (form.get('email')?.invalid && form.get('email')?.touched) {
+            <span class="field-error">Enter a valid email address.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="password">Master password</label>
+          <div class="password-wrapper">
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Enter your master password"
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              class="icon-button"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            >
+              <i class="ti" [class.ti-eye]="!showPassword()" [class.ti-eye-off]="showPassword()"></i>
+            </button>
+          </div>
+          @if (form.get('password')?.invalid && form.get('password')?.touched) {
+            <span class="field-error">Password must be at least 8 characters.</span>
+          }
+        </div>
+
+        <div class="row-between">
+          <label class="checkbox-label">
+            <input type="checkbox" formControlName="rememberMe" />
+            Remember me
+          </label>
+          <a routerLink="/forgot-password" class="link">Forgot password?</a>
+        </div>
+
+        @if (errorMessage()) {
+          <div class="form-error">{{ errorMessage() }}</div>
+        }
+
+        <button type="submit" class="primary-button" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Signing in…' : 'Sign in' }}
+        </button>
+
+        <div class="divider">
+          <span class="divider-line"></span>
+          <span class="divider-text">or</span>
+          <span class="divider-line"></span>
+        </div>
+
+        <!-- <button type="button" class="secondary-button" (click)="continueWithGoogle()">
+          <i class="ti ti-brand-google"></i>
+          Continue with Google
+        </button> -->
+      </form>
+
+      <p class="signup-text">
+        Don't have an account? <a routerLink="/signup" class="link">Sign up</a>
+      </p>
+    } @else {
+      <div class="login-header">
+        <div class="login-icon">
+          <i class="ti ti-shield-check"></i>
+        </div>
+        <h1>Two-factor verification</h1>
+        <p>Enter the 6-digit code from your authenticator app</p>
+      </div>
+
+      <form [formGroup]="twoFactorForm" (ngSubmit)="onSubmitTwoFactor()" class="login-form">
+        <div class="field">
+          <label for="code">Verification code</label>
+          <input
+            id="code"
+            type="text"
+            inputmode="numeric"
+            maxlength="6"
+            formControlName="code"
+            placeholder="123456"
+            autocomplete="one-time-code"
+          />
+          @if (twoFactorForm.get('code')?.invalid && twoFactorForm.get('code')?.touched) {
+            <span class="field-error">Enter the 6-digit code.</span>
+          }
+        </div>
+
+        @if (errorMessage()) {
+          <div class="form-error">{{ errorMessage() }}</div>
+        }
+
+        <button type="submit" class="primary-button" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Verifying…' : 'Verify' }}
+        </button>
+
+        <button type="button" class="secondary-button" (click)="backToPassword()">
+          Back
+        </button>
+      </form>
+    }
+  </div>
+</div>

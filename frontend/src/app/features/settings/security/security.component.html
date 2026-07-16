@@ -1,0 +1,87 @@
+<div class="security-page">
+  <div class="page-header">
+    <div>
+      <h1>Security</h1>
+      <p>Two-factor authentication for your account</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    @if (isLoading()) {
+      <p class="empty-state">Loading…</p>
+    } @else if (isSettingUp()) {
+      <p class="panel-title">Set up two-factor authentication</p>
+      <p class="hint-text">
+        Scan this QR code with an authenticator app (Google Authenticator, Authy, 1Password, etc.),
+        or enter the secret manually, then confirm with a code to finish enabling it.
+      </p>
+
+      @if (qrCodeDataUrl()) {
+        <img [src]="qrCodeDataUrl()" alt="2FA QR code" class="qr-code" />
+      }
+
+      <div class="secret-row">
+        <span class="secret-label">Manual entry key</span>
+        <code class="secret-value">{{ secret() }}</code>
+      </div>
+
+      <form [formGroup]="verifyForm" (ngSubmit)="confirmSetup()" class="inline-form">
+        <input
+          type="text"
+          inputmode="numeric"
+          maxlength="6"
+          formControlName="code"
+          placeholder="123456"
+          autocomplete="one-time-code"
+        />
+        <button type="submit" class="primary-button" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Verifying…' : 'Confirm & enable' }}
+        </button>
+        <button type="button" class="secondary-button" (click)="cancelSetup()">Cancel</button>
+      </form>
+
+      @if (errorMessage()) {
+        <div class="form-error">{{ errorMessage() }}</div>
+      }
+    } @else if (isEnabled()) {
+      <p class="panel-title">Two-factor authentication is enabled</p>
+      <p class="hint-text">
+        You'll be asked for a 6-digit code from your authenticator app every time you log in.
+        Enter a current code to disable it.
+      </p>
+
+      <form [formGroup]="disableForm" (ngSubmit)="disable()" class="inline-form">
+        <input
+          type="text"
+          inputmode="numeric"
+          maxlength="6"
+          formControlName="code"
+          placeholder="123456"
+          autocomplete="one-time-code"
+        />
+        <button type="submit" class="secondary-button danger" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Disabling…' : 'Disable 2FA' }}
+        </button>
+      </form>
+
+      @if (errorMessage()) {
+        <div class="form-error">{{ errorMessage() }}</div>
+      }
+    } @else {
+      <p class="panel-title">Two-factor authentication is off</p>
+      <p class="hint-text">
+        Add an extra layer of protection to your vault by requiring a code from an authenticator
+        app at login, in addition to your master password.
+      </p>
+
+      <button class="primary-button" (click)="startSetup()">
+        <i class="ti ti-shield-check"></i>
+        Enable two-factor authentication
+      </button>
+
+      @if (errorMessage()) {
+        <div class="form-error">{{ errorMessage() }}</div>
+      }
+    }
+  </div>
+</div>

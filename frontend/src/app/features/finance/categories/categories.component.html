@@ -1,0 +1,111 @@
+<div class="categories-page">
+  <div class="page-header">
+    <div>
+      <h1>Categories & budgets</h1>
+      <p>Set a monthly budget per category to track spending against</p>
+    </div>
+    <button class="primary-button" (click)="openAddForm()">
+      <i class="ti ti-plus"></i>
+      Add category
+    </button>
+  </div>
+
+  @if (isAddFormOpen()) {
+    <div class="panel">
+      <p class="panel-title">New category</p>
+      <form [formGroup]="addForm" (ngSubmit)="submitAddForm()" class="entry-form">
+        <div class="field-row">
+          <div class="field">
+            <label for="add-name">Name</label>
+            <input id="add-name" type="text" formControlName="name" placeholder="e.g. Entertainment" />
+          </div>
+          <div class="field">
+            <label for="add-type">Type</label>
+            <select id="add-type" formControlName="type">
+              <option value="EXPENSE">Expense</option>
+              <option value="INCOME">Income</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="add-icon">Icon class (optional)</label>
+            <input id="add-icon" type="text" formControlName="icon" placeholder="ti-tag" />
+          </div>
+          <div class="field">
+            <label for="add-budget">Monthly budget (optional)</label>
+            <input id="add-budget" type="number" step="0.01" formControlName="monthlyBudget" placeholder="0.00" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="secondary-button" (click)="closeAddForm()">Cancel</button>
+          <button type="submit" class="primary-button" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Saving…' : 'Save category' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  <div class="panel">
+    @if (isLoading()) {
+      <div class="category-list">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="category-row">
+            <div class="category-main">
+              <div class="skeleton" style="width: 32px; height: 32px; border-radius: 8px;"></div>
+              <div class="skeleton" style="width: 120px; height: 13px;"></div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="category-list">
+        @for (category of categories(); track category.id; let i = $index) {
+          <div class="category-row fade-slide-in" [style.animation-delay.ms]="i * 40">
+            @if (editingId() === category.id) {
+              <form [formGroup]="editForm" (ngSubmit)="saveEdit(category)" class="edit-form">
+                <input type="text" formControlName="name" placeholder="Name" />
+                <input type="text" formControlName="icon" placeholder="Icon class" />
+                <input type="number" step="0.01" formControlName="monthlyBudget" placeholder="Monthly budget" />
+                <button type="submit" class="icon-button" [disabled]="isSubmitting()" title="Save">
+                  <i class="ti ti-check"></i>
+                </button>
+                <button type="button" class="icon-button" (click)="cancelEdit()" title="Cancel">
+                  <i class="ti ti-x"></i>
+                </button>
+              </form>
+            } @else {
+              <div class="category-main">
+                <div
+                  class="category-icon"
+                  [style.background]="categoryColor(category.name).background"
+                  [style.color]="categoryColor(category.name).foreground"
+                >
+                  <i class="ti" [ngClass]="category.icon"></i>
+                </div>
+                <div>
+                  <p class="category-name">{{ category.name }}</p>
+                  <p class="category-type">{{ category.type === 'INCOME' ? 'Income' : 'Expense' }}</p>
+                </div>
+              </div>
+              <div class="category-actions">
+                <span class="category-budget">
+                  {{ category.monthlyBudget !== null ? (category.monthlyBudget | currency) + '/mo' : 'No budget' }}
+                </span>
+                <button class="icon-button" (click)="startEdit(category)" title="Edit">
+                  <i class="ti ti-pencil"></i>
+                </button>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="form-error">{{ errorMessage() }}</div>
+    }
+  </div>
+</div>

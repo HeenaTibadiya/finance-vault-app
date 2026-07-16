@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: finance-vault-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: finance_vault
+      POSTGRES_USER: finance_vault
+      POSTGRES_PASSWORD: finance_vault
+    ports:
+      - "5432:5432"
+    volumes:
+      - finance-vault-pgdata:/var/lib/postgresql/data
+
+volumes:
+  finance-vault-pgdata:

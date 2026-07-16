@@ -1,0 +1,28 @@
+<header class="app-header">
+  <div class="header-inner">
+    <a routerLink="/dashboard" class="brand">
+      <span class="brand-icon"><i class="ti ti-shield-lock"></i></span>
+      <span class="brand-name">FinanceVault</span>
+    </a>
+
+    <nav class="nav-links">
+      <a routerLink="/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/finance/transactions" routerLinkActive="active">Transactions</a>
+      <a routerLink="/vault" routerLinkActive="active">Vault</a>
+      <a routerLink="/finance/categories" routerLinkActive="active">Categories</a>
+    </nav>
+
+    <div class="header-right">
+      <button class="icon-button" (click)="toggleTheme()" [title]="isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
+        <i class="ti" [class.ti-sun]="isDark()" [class.ti-moon]="!isDark()"></i>
+      </button>
+      <a routerLink="/settings/security" class="icon-button" title="Security settings">
+        <i class="ti ti-settings"></i>
+      </a>
+      <div class="avatar">{{ initials() || '·' }}</div>
+      <button class="icon-button danger" (click)="logout()" title="Log out">
+        <i class="ti ti-logout"></i>
+      </button>
+    </div>
+  </div>
+</header>
